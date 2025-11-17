@@ -1,26 +1,22 @@
 // src/hooks/useDarkMode.js
+// Hook robusto para manejar modo oscuro y persistir la preferencia.
+// - Usa functional updates para evitar stale closures.
+// - Aplica / quita la clase "dark" en <html> para que Tailwind reaccione.
 import { useEffect, useState } from "react";
 
-/*
-  useDarkMode:
-  - Detecta preferencia del sistema la primera vez.
-  - Si el usuario ya guardó preferencia en localStorage, la respeta.
-  - Permite alternar con toggle(), y aplica la clase "dark" en <html>.
-*/
-export function useDarkMode() {
+export const useDarkMode = () => {
+  // Inicializar leyendo localStorage (si no existe, false por defecto)
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    // si hay preferencia guardada, úsala
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark") return true;
-    if (saved === "light") return false;
-
-    // si no hay guardado, checa preferencia del sistema
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    try {
+      return localStorage.getItem("theme") === "dark";
+    } catch {
+      return false;
+    }
   });
 
-  // aplicar clase "dark" y guardar en localStorage cuando cambie
+  // Sincroniza la clase 'dark' en <html> cada vez que isDarkMode cambie
   useEffect(() => {
-    const root = document.documentElement;
+    const root = window.document.documentElement;
     if (isDarkMode) {
       root.classList.add("dark");
       localStorage.setItem("theme", "dark");
@@ -28,9 +24,14 @@ export function useDarkMode() {
       root.classList.remove("dark");
       localStorage.setItem("theme", "light");
     }
+    // DEBUG opcional
+    // console.log("Dark mode is now:", isDarkMode);
   }, [isDarkMode]);
 
-  const toggle = () => setIsDarkMode((v) => !v);
+  // Toggle usando functional update (seguro contra stale state)
+  const toggleDarkMode = () => {
+    setIsDarkMode((prev) => !prev);
+  };
 
-  return { isDarkMode, toggle };
-}
+  return { isDarkMode, toggleDarkMode };
+};

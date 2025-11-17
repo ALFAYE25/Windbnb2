@@ -10,8 +10,8 @@ const App = () => {
   // datos
   const { stays, loading, error } = useFetchStays();
 
-  // theme
-  const { isDarkMode, toggle } = useDarkMode();
+  // theme: usamos nombres consistentes del hook
+  const { isDarkMode, toggleDarkMode } = useDarkMode();
 
   // filtros y modal
   const [filters, setFilters] = useState({
@@ -62,12 +62,13 @@ const App = () => {
   if (error) return <p className="text-center mt-10 text-red-500">{error.message || error.toString()}</p>;
 
   return (
+    // El hook aplica la clase "dark" en <html>, así Tailwind dark:* funciona.
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
       <Header
         onApplyFilters={handleApplyFilters}
         isDarkMode={isDarkMode}
-        toggleDarkMode={toggle}
-        uniqueLocations={uniqueLocations} // nueva prop
+        toggleDarkMode={toggleDarkMode}   // nombre claro y consistente
+        uniqueLocations={uniqueLocations}
       />
 
       <main className="max-w-7xl mx-auto px-4 py-8">
